@@ -33,6 +33,7 @@ current_file = None
 embeddings = None   # created on first use, so the app can start even if the key is missing
 text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 MIN_PAGE_CHARS = 50   # pages with less text than this get OCR'd
+OCR_CONCURRENCY = 20  # pages sent to the vision model at the same time (lower it if you hit OpenAI rate limits)
 
 OCR_PROMPT = (
     "This is one page of a scanned document. Transcribe ALL text on the page exactly as written, "
@@ -58,7 +59,7 @@ def ocr_pages(pdf_path, page_numbers, progress=None):
     if progress:
         progress(0.3, desc=f"Running OCR on {len(page_numbers)} pages...")
     vision_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-    results = vision_llm.batch(messages, config={"max_concurrency": 5}, return_exceptions=True)
+    results = vision_llm.batch(messages, config={"max_concurrency": OCR_CONCURRENCY}, return_exceptions=True)
     errors = [r for r in results if isinstance(r, Exception)]
     if errors:
         raise RuntimeError(f"OCR failed on {len(errors)} of {len(results)} pages: {errors[0]}")
