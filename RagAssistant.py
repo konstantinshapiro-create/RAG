@@ -33,7 +33,7 @@ current_file = None
 embeddings = None   # created on first use, so the app can start even if the key is missing
 text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 MIN_PAGE_CHARS = 50   # pages with less text than this get OCR'd
-OCR_CONCURRENCY = 20  # pages sent to the vision model at the same time (lower it if you hit OpenAI rate limits)
+OCR_CONCURRENCY = 5   # pages sent to the vision model at the same time (lower it if you hit OpenAI rate limits)
 
 OCR_PROMPT = (
     "This is one page of a scanned document. Transcribe ALL text on the page exactly as written, "
