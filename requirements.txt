@@ -1,0 +1,13 @@
+# Python 3.12 (tested with 3.12.13)
+gradio>=6.0,<7
+python-dotenv>=1.0
+pypdf>=6.0,<7
+pypdfium2>=5.0
+pillow>=11.0
+chromadb>=1.0
+openai>=2.0,<3
+langchain-core>=1.7,<2
+langchain-classic>=1.0,<2
+langchain-community>=0.4,<0.5
+langchain-openai>=1.7,<2
+langchain-text-splitters>=1.1,<2
