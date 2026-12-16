@@ -30,7 +30,7 @@ load_dotenv(override=True)   # reads OPENAI_API_KEY from the nearest .env
 vector_store = None
 rag_chain = None
 current_file = None
-embeddings = OpenAIEmbeddings()
+embeddings = None   # created on first use, so the app can start even if the key is missing
 text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 MIN_PAGE_CHARS = 50   # pages with less text than this get OCR'd
 
@@ -111,10 +111,12 @@ def unload_pdf():
 
 def process_pdf(file, progress=ui.Progress()):
     """Loads one PDF (replacing any previous one) and prepares it for questions."""
-    global vector_store, rag_chain, current_file
+    global vector_store, rag_chain, current_file, embeddings
     
     if file is None:
         return "⚠️ Please upload a PDF file first."
+    if not os.getenv("OPENAI_API_KEY"):
+        return "❌ OPENAI_API_KEY is not set. Add it to .env (locally) or to the service's environment variables (Render)."
     
     pdf_path = getattr(file, "name", file)
     file_name = os.path.basename(pdf_path)
@@ -128,6 +130,8 @@ def process_pdf(file, progress=ui.Progress()):
             return f"❌ No text could be extracted from '{file_name}' ({len(docs)} pages), even with OCR."
         
         progress(0.8, desc="Indexing...")
+        if embeddings is None:
+            embeddings = OpenAIEmbeddings()
         vector_store = Chroma.from_documents(documents=splits, embedding=embeddings,
                                              collection_name=f"pdf_{uuid.uuid4().hex}")
         rag_chain = build_rag_chain()
@@ -183,4 +187,13 @@ with ui.Blocks() as demo:
                     outputs=[pdf_input, status_output, chat.chatbot, chat.chatbot_state, chat.chatbot_value])
 
 if __name__ == "__main__":
-    demo.launch(theme=ui.themes.Soft())
+    if not os.getenv("OPENAI_API_KEY"):
+        print("WARNING: OPENAI_API_KEY is not set - the app will start, but loading a PDF will fail until it is.")
+    # Hosting platforms such as Render set PORT and need the app reachable from outside (0.0.0.0).
+    # Locally, PORT is unset, so the app stays private on 127.0.0.1:7860.
+    port = os.getenv("PORT")
+    demo.launch(
+        server_name="0.0.0.0" if port else "127.0.0.1",
+        server_port=int(port) if port else 7860,
+        theme=ui.themes.Soft(),
+    )

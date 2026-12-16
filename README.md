@@ -37,6 +37,20 @@ python RagAssistant.py
 
 Then open the address it prints, usually http://127.0.0.1:7860. Press `Ctrl+C` to stop it.
 
+## Deploy to Render
+
+Create a **Web Service** from this repository with:
+
+| Setting | Value |
+|---|---|
+| Build command | `pip install -r requirements.txt` |
+| Start command | `python RagAssistant.py` |
+| Environment variable | `OPENAI_API_KEY` = your key |
+
+The app listens on `0.0.0.0` and the `PORT` Render provides whenever `PORT` is set. The `.python-version` file makes Render use Python 3.12.
+
+Note that the app keeps the loaded PDF in memory and serves everyone from the same state: if two people use the deployed app at once, they share one loaded PDF. Render's smallest instance types have little memory, which may be tight for large PDFs.
+
 ## Use
 
 1. Upload a PDF and click **Load PDF**. The status box shows the pages, characters and chunks it indexed, and how many pages needed OCR.
